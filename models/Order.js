@@ -1,20 +1,55 @@
-const { randomUUID } = require('crypto');
+const mongoose = require('mongoose');
 
-const orders = [];
+const orderSchema = new mongoose.Schema({
 
-class Order {
-    constructor(data) {
-        this.id = randomUUID();
-        this.customerName = data.customerName;
-        this.email = data.email;
-        this.product = data.product;
-        this.quantity = data.quantity;
-        this.country = data.country;
-        this.notes = data.notes || '';
-        this.status = 'Pending';
-        this.createdAt = new Date().toISOString();
-        this.updatedAt = this.createdAt;
+    customerName: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    email: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    product: {
+        type: String,
+        required: true
+    },
+
+    quantity: {
+        type: Number,
+        required: true,
+        min: 100
+    },
+
+    country: {
+        type: String,
+        required: true
+    },
+
+    notes: {
+        type: String,
+        default: ''
+    },
+
+    status: {
+        type: String,
+        enum: [
+            'Pending',
+            'Sample',
+            'Production',
+            'Shipping',
+            'Delivered',
+            'Cancelled'
+        ],
+        default: 'Pending'
     }
-}
 
-module.exports = { Order, orders };
+}, {
+    timestamps: true
+});
+
+module.exports = mongoose.model('Order', orderSchema);

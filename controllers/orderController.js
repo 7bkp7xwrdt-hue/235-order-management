@@ -1,125 +1,172 @@
-const { Order, orders } = require('../models/Order');
+
+const Order = require('../models/Order');
 
 const validStatuses = [
     'Pending',
-    'Confirmed',
-    'Sampling',
+    'Sample',
     'Production',
-    'Shipped',
-    'Delivered'
+    'Shipping',
+    'Delivered',
+    'Cancelled'
 ];
 
-// CREATE ORDER
-exports.createOrder = (req, res) => {
-    const {
-        customerName,
-        email,
-        product,
-        quantity,
-        country,
-        notes
-    } = req.body || {};
-
-    const requiredFields = [
-        customerName, email, product, country
-    ];
-
+function handleError(res, error) {
     if (
-        requiredFields.some(
-            value => typeof value !== 'string' || !value.trim()
-        ) ||
-        !Number.isInteger(quantity) ||
-        quantity <= 0 ||
-        (notes !== undefined && typeof notes !== 'string')
+        error.name === 'ValidationError' ||
+        error.name === 'CastError'
     ) {
         return res.status(400).json({
-            message: 'Invalid or missing order fields'
+            message: 'Invalid order data'
         });
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return res.status(400).json({
-            message: 'Invalid email address'
-        });
-    }
+    console.error(error);
 
-    const order = new Order(req.body);
-
-    orders.push(order);
-
-    res.status(201).json({
-        message: 'Order created successfully',
-        order
+    return res.status(500).json({
+        message: 'Internal server error'
     });
+}
+
+// CREATE ORDER
+exports.createOrder = async (req, res) => {
+    try {
+        const {
+            customerName,
+            email,
+            product,
+            quantity,
+            country,
+            notes
+        } = req.body || {};
+
+        const requiredFields = [
+            customerName, email, product, country
+        ];
+
+        if (
+            requiredFields.some(
+                value => typeof value !== 'string' || !value.trim()
+            ) ||
+            !Number.isInteger(quantity) ||
+            quantity <= 0 ||
+            (notes !== undefined && typeof notes !== 'string')
+        ) {
+            return res.status(400).json({
+                message: 'Invalid or missing order fields'
+            });
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({
+                message: 'Invalid email address'
+            });
+        }
+
+        const order = await Order.create({
+            customerName,
+            email,
+            product,
+            quantity,
+            country,
+            notes,
+            status: 'Pending'
+        });
+
+        res.status(201).json({
+            message: 'Order created successfully',
+            order
+        });
+
+    } catch (error) {
+        handleError(res, error);
+    }
 };
 
 // GET ALL ORDERS
-exports.getOrders = (req, res) => {
-    res.status(200).json({
-        total: orders.length,
-        orders
-    });
+exports.getOrders = async (req, res) => {
+    try {
+        const orders = await Order.find()
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            total: orders.length,
+            orders
+        });
+
+    } catch (error) {
+        handleError(res, error);
+    }
 };
 
 // GET SINGLE ORDER
-exports.getOrderById = (req, res) => {
-    const order = orders.find(
-        item => item.id === req.params.id
-    );
+exports.getOrderById = async (req, res) => {
+    try {
+        const order = await Order.findById(req.params.id);
 
-    if (!order) {
-        return res.status(404).json({
-            message: 'Order not found'
-        });
+        if (!order) {
+            return res.status(404).json({
+                message: 'Order not found'
+            });
+        }
+
+        res.status(200).json(order);
+
+    } catch (error) {
+        handleError(res, error);
     }
-
-    res.status(200).json(order);
 };
 
 // UPDATE ORDER STATUS
-exports.updateOrder = (req, res) => {
-    const order = orders.find(
-        item => item.id === req.params.id
-    );
+exports.updateOrder = async (req, res) => {
+    try {
+        const { status } = req.body || {};
 
-    if (!order) {
-        return res.status(404).json({
-            message: 'Order not found'
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({
+                message: 'Invalid order status'
+            });
+        }
+
+        const order = await Order.findByIdAndUpdate(
+            req.params.id,
+            { status },
+            { new: true, runValidators: true }
+        );
+
+        if (!order) {
+            return res.status(404).json({
+                message: 'Order not found'
+            });
+        }
+
+        res.status(200).json({
+            message: 'Order updated successfully',
+            order
         });
+
+    } catch (error) {
+        handleError(res, error);
     }
-
-    const { status } = req.body || {};
-
-    if (!validStatuses.includes(status)) {
-        return res.status(400).json({
-            message: 'Invalid order status'
-        });
-    }
-
-    order.status = status;
-    order.updatedAt = new Date().toISOString();
-
-    res.status(200).json({
-        message: 'Order updated successfully',
-        order
-    });
 };
 
 // DELETE ORDER
-exports.deleteOrder = (req, res) => {
-    const index = orders.findIndex(
-        item => item.id === req.params.id
-    );
+exports.deleteOrder = async (req, res) => {
+    try {
+        const order = await Order.findByIdAndDelete(
+            req.params.id
+        );
 
-    if (index === -1) {
-        return res.status(404).json({
-            message: 'Order not found'
+        if (!order) {
+            return res.status(404).json({
+                message: 'Order not found'
+            });
+        }
+
+        res.status(200).json({
+            message: 'Order deleted successfully'
         });
+
+    } catch (error) {
+        handleError(res, error);
     }
-
-    orders.splice(index, 1);
-
-    res.status(200).json({
-        message: 'Order deleted successfully'
-    });
 };
