@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: '235-order-management'
+    scheme: https
+    metrics_path: /metrics
+
+    http_headers:
+      x-api-key:
+        files:
+          - /run/secrets/api_key
+
+    static_configs:
+      - targets:
+          - 'two35-order-management.onrender.com'
