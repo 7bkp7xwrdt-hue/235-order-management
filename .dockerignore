@@ -5,3 +5,4 @@ node_modules
 .gitignore
 npm-debug.log
 .DS_Store
+api_key.txt
