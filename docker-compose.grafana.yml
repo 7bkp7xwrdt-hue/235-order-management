@@ -1,0 +1,14 @@
+# OPTIONAL override for a FRESH Grafana (e.g. after cloning the repository).
+# Loads the exported data source, dashboard, alert rule and contact point
+# from ./grafana. Not needed for an existing Grafana that already has them.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.grafana.yml up -d
+#
+# Requires GRAFANA_ALERT_EMAIL in .env (the address that receives alerts).
+services:
+  grafana:
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    environment:
+      GRAFANA_ALERT_EMAIL: "${GRAFANA_ALERT_EMAIL:?set GRAFANA_ALERT_EMAIL in .env}"

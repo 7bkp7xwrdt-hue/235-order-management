@@ -5,6 +5,8 @@ router.use((req, res, next) => {
 
     if (!process.env.API_KEY ||
         apiKey !== process.env.API_KEY) {
+        req.log.warn({ event: 'auth_failed', path: req.originalUrl.split('?')[0] },
+            'Rejected request with missing or invalid API key');
         return res.status(401).json({
             message: 'Unauthorized access'
         });

@@ -1,0 +1,10 @@
+# Loads the "235 Logs" dashboard (kept in its own folder so it never mixes with the main dashboard).
+apiVersion: 1
+providers:
+  - name: 235-logs
+    folder: ""
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards-logs

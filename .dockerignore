@@ -6,3 +6,13 @@ node_modules
 npm-debug.log
 .DS_Store
 api_key.txt
+tests
+coverage
+.github
+docker-compose.yml
+prometheus.yml
+scripts
+grafana
+docker-compose.grafana.yml
+loki
+alloy
