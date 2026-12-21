@@ -244,7 +244,7 @@ The API exposes `http_requests_total`, `http_request_duration_seconds` and defau
 
 | Check | Result |
 |-------|--------|
-| Automated tests (`npm test`, separate test database) | 38 / 38 passed (2 suites) |
+| Automated tests (`npm test`, separate test database) | 38 / 38 passed (2 suites), locally and in GitHub Actions |
 | End-to-end verification script (services, security, logging, Grafana, Prometheus, Render) | 30 / 30 checks passed |
 | Services | API, MongoDB, Prometheus, Grafana healthy; Loki ready; Alloy running without restarts |
 | Log pipeline security | Alloy runs as non-root uid 473, read-only filesystem, all capabilities dropped, no Docker socket, log volume read-only |
@@ -254,6 +254,29 @@ The API exposes `http_requests_total`, `http_request_duration_seconds` and defau
 | Grafana | existing dashboard, alert rule, contact point and SMTP settings unchanged; Loki data source and "235 Logs" dashboard added |
 | Render production | `/health` returns HTTP 200 |
 | Secret scan (gitleaks, full history + files to commit) | no leaks found |
+
+## Release and Production Verification (21 December 2026)
+
+The final changes were merged through a reviewed Pull Request, not pushed directly to `main`.
+
+| Step | Result |
+|------|--------|
+| Commit `10fca2a` on branch `final-improvements` | 31 files; secret scan clean; `.env` and `api_key.txt` not included |
+| [Pull Request #1](https://github.com/7bkp7xwrdt-hue/235-order-management/pull/1) | CI [run #8](https://github.com/7bkp7xwrdt-hue/235-order-management/actions/runs/50801549791): success, 38/38 tests, Docker build |
+| Merge into `main` (merge commit `ed92636`) | CI [run #9](https://github.com/7bkp7xwrdt-hue/235-order-management/actions/runs/50803006056): success, all steps green |
+| Render automatic deploy | `GET /` returns `Running` (version 1.0.0); `GET /health` returns `OK` |
+
+![GitHub Actions run #8: all steps succeeded](docs/evidence/ci-run-8-steps.jpg)
+*GitHub Actions run #8 (Pull Request #1): checkout, Node.js setup, dependencies, syntax check, 38 automated tests, Compose validation and Docker build all succeeded in 59 s.*
+
+![Test step: 38 of 38 tests passed](docs/evidence/ci-run-8-tests-38-passed.jpg)
+*Test step of run #8: 2 suites and 38 of 38 tests passed against a MongoDB 7.0.50 service container; the API key in the log is shown only as `[REDACTED]`.*
+
+![Grafana 235 Logs dashboard](docs/evidence/grafana-235-logs-dashboard.jpg)
+*Grafana "235 Logs" dashboard (local stack, last hour): 271 log lines, 59 warnings/errors, 45 HTTP 4xx (400/401/404) and 0 HTTP 5xx.*
+
+![Render root and health endpoints](docs/evidence/render-root-and-health.png)
+*Live API on Render after the merge: `/` reports `Running`, `/health` reports `OK` (uptime 293 s, i.e. restarted with the merged version).*
 
 ## Security
 
