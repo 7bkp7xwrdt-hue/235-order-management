@@ -1,0 +1,12 @@
+# Loki data source for the "235 Logs" dashboard. Prometheus stays the default.
+apiVersion: 1
+datasources:
+  - name: loki
+    uid: 235-loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    isDefault: false
+    editable: false
+    jsonData:
+      maxLines: 1000

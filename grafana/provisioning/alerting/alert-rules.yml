@@ -1,0 +1,68 @@
+# Exported alert rules (Grafana file provisioning format).
+apiVersion: 1
+groups:
+- orgId: 1
+  name: 235 Alerts
+  folder: 235 Monitoring
+  interval: 30s
+  rules:
+  - uid: bg7s91dvwa48wf
+    title: 235 API Down Alert
+    condition: C
+    data:
+    - refId: A
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: dg7ro2oifjmkgb
+      model:
+        editorMode: code
+        expr: up{instance="two35-order-management.onrender.com"}
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      queryType: expression
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: NoData
+    execErrState: Error
+    for: 60s
+    annotations:
+      description: The production API is unreachable by Prometheus. Please check the Render server immediately.
+      summary: 235 Order Management API is DOWN!
+    labels:
+      service: 235-api
+      severity: critical
+    isPaused: false
+    notification_settings:
+      receiver: 235 Email Alerts

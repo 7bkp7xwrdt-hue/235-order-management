@@ -1,0 +1,10 @@
+# Exported from the project's Grafana (no credentials: this data source uses none).
+apiVersion: 1
+datasources:
+  - name: prometheus
+    uid: dg7ro2oifjmkgb
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true

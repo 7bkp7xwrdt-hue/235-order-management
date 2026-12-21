@@ -1,0 +1,12 @@
+# Contact point. The address comes from the GRAFANA_ALERT_EMAIL variable (never committed).
+apiVersion: 1
+contactPoints:
+- orgId: 1
+  name: 235 Email Alerts
+  receivers:
+  - uid: fg7s8o53nzw1sa
+    type: email
+    disableResolveMessage: false
+    settings:
+      singleEmail: false
+      addresses: ${GRAFANA_ALERT_EMAIL}

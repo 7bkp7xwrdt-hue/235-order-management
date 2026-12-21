@@ -1,0 +1,11 @@
+# Loads every dashboard JSON from /etc/grafana/dashboards.
+# folder: "" = the root (General) folder, where the original dashboard is.
+apiVersion: 1
+providers:
+  - name: 235-dashboards
+    folder: ""
+    type: file
+    disableDeletion: true
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/dashboards

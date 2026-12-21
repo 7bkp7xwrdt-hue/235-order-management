@@ -1,5 +1,6 @@
 
 const Order = require('../models/Order');
+const logger = require('../logger');
 
 const validStatuses = [
     'Pending',
@@ -20,7 +21,10 @@ function handleError(res, error) {
         });
     }
 
-    console.error(error);
+    logger.error({
+        event: 'request_failed',
+        error: { name: error.name, message: error.message }
+    }, 'Unexpected error while handling an order request');
 
     return res.status(500).json({
         message: 'Internal server error'
@@ -71,6 +75,9 @@ exports.createOrder = async (req, res) => {
             notes,
             status: 'Pending'
         });
+
+        req.log.info({ event: 'order_created', orderId: String(order._id), quantity: order.quantity },
+            'Order created');
 
         res.status(201).json({
             message: 'Order created successfully',
@@ -130,7 +137,7 @@ exports.updateOrder = async (req, res) => {
         const order = await Order.findByIdAndUpdate(
             req.params.id,
             { status },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
 
         if (!order) {
@@ -138,6 +145,9 @@ exports.updateOrder = async (req, res) => {
                 message: 'Order not found'
             });
         }
+
+        req.log.info({ event: 'order_updated', orderId: String(order._id), status: order.status },
+            'Order status updated');
 
         res.status(200).json({
             message: 'Order updated successfully',
@@ -161,6 +171,9 @@ exports.deleteOrder = async (req, res) => {
                 message: 'Order not found'
             });
         }
+
+        req.log.info({ event: 'order_deleted', orderId: String(order._id) },
+            'Order deleted');
 
         res.status(200).json({
             message: 'Order deleted successfully'

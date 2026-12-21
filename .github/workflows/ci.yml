@@ -6,28 +6,54 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
+    # Separate, throw-away MongoDB used only by the tests
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
+          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Check JavaScript syntax
         run: |
-          node --check server.js
-          node --check models/Order.js
-          node --check controllers/orderController.js
-          node --check routes/orderRoutes.js
+          for f in server.js app.js logger.js models/Order.js controllers/orderController.js routes/orderRoutes.js; do
+            node --check "$f"
+          done
+
+      - name: Run automated tests (Jest + Supertest)
+        env:
+          MONGO_URI_TEST: mongodb://localhost:27017
+        run: npm test -- --ci
+
+      - name: Validate docker-compose.yml
+        run: |
+          echo "ci-placeholder-key" > api_key.txt
+          docker compose config --quiet
+          rm api_key.txt
 
       - name: Build Docker image
         run: docker build -t 235-order-management .

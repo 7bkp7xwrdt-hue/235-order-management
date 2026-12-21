@@ -2,6 +2,7 @@ global:
   scrape_interval: 15s
 
 scrape_configs:
+  # Production API on Render (used by the "235 API Down Alert" rule)
   - job_name: '235-order-management'
     scheme: https
     metrics_path: /metrics
@@ -14,3 +15,17 @@ scrape_configs:
     static_configs:
       - targets:
           - 'two35-order-management.onrender.com'
+
+  # Local API container started by docker compose
+  - job_name: '235-order-management-local'
+    scheme: http
+    metrics_path: /metrics
+
+    http_headers:
+      x-api-key:
+        files:
+          - /run/secrets/api_key
+
+    static_configs:
+      - targets:
+          - 'api:3000'
